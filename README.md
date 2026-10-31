@@ -5,16 +5,30 @@ Stack: Blade, Tailwind 3, Alpine 3, Font Awesome. PHP 7.3+ / Laravel 8+.
 
 ## Instalar
 
-Repositório local (desenvolvimento) ou Git privado no `composer.json` do projeto:
-
-```json
-"repositories": [{ "type": "path", "url": "../avent7-admin-ui" }]
-```
+Pelo GitHub (sem Packagist), no projeto:
 
 ```bash
-composer require avent7/admin-ui:@dev
-php artisan admin-ui:install      # publica config/admin-ui.php + public/vendor/admin-ui/admin-ui.css
+composer config repositories.admin-ui vcs https://github.com/Avent7/admin-ui
+composer require avent7/admin-ui:^0.1     # com a tag v0.1.0
+composer require avent7/admin-ui:dev-main # sem tag, direto da branch main
+php artisan admin-ui:install              # publica config/admin-ui.php + public/vendor/admin-ui/admin-ui.css
 ```
+
+Desenvolvimento local (pasta ao lado do projeto, com symlink):
+
+```bash
+composer config repositories.admin-ui path ../admin-ui
+composer require avent7/admin-ui:@dev
+```
+
+Para lançar uma versão: `git tag v0.1.1 && git push origin v0.1.1`.
+
+### Problemas comuns
+
+- **"The `url` supplied for the path (...) repository does not exist":** sobrou uma entrada `path` antiga no `composer.json`. Veja com `composer config repositories` e remova com `composer config --unset repositories.NOME`.
+- **"Could not find a version matching ^0.1":** a tag ainda não existe. Use `dev-main` ou envie a tag.
+- **Componentes `<x-ui.*>` não encontrados:** rode `php artisan view:clear` e confira se o projeto não tem outro `resources/views/components/ui` incompleto (o do projeto tem prioridade sobre o do pacote).
+- **Layout sem estilo:** rode `php artisan admin-ui:install` (publica o CSS) ou aponte `css` para o seu build.
 
 ## Usar
 
@@ -101,6 +115,10 @@ Recompilar o CSS do pacote após mudar classes nas views dele: `npm i && npm run
 ## Traduções
 
 Os textos do pacote usam o português como chave; `resources/lang/en.json` traz o inglês. Outros idiomas: adicione as chaves no `lang/xx.json` do projeto.
+
+## Licença
+
+MIT.
 
 ## Trocar um admin existente (encore/laravel-admin, AdminLTE etc.)
 
