@@ -1,0 +1,111 @@
+# avent7/admin-ui
+
+Layout de admin (sidebar recolhível, topbar, dark mode, cor de marca) + componentes Blade `<x-ui.*>`.
+Stack: Blade, Tailwind 3, Alpine 3, Font Awesome. PHP 7.3+ / Laravel 8+.
+
+## Instalar
+
+Repositório local (desenvolvimento) ou Git privado no `composer.json` do projeto:
+
+```json
+"repositories": [{ "type": "path", "url": "../avent7-admin-ui" }]
+```
+
+```bash
+composer require avent7/admin-ui:@dev
+php artisan admin-ui:install      # publica config/admin-ui.php + public/vendor/admin-ui/admin-ui.css
+```
+
+## Usar
+
+```blade
+@extends('admin-ui::layouts.app')
+
+@section('title', 'Usuários')
+
+@section('content')
+    <x-ui.card title="Usuários" flush>
+        <x-ui.list-header :create="route('users.create')" :index="route('users.index')" />
+        <x-ui.table>
+            <x-slot name="head">
+                <x-ui.list-th id="name" :url="route('users.index')">Nome</x-ui.list-th>
+                <th></th>
+            </x-slot>
+            @foreach($users as $user)
+                <tr>
+                    <td>{{ $user->name }}</td>
+                    <td class="flex justify-end">
+                        <x-ui.row-edit route="users.edit" :id="$user->id" />
+                        <x-ui.row-remove route="users.destroy" :id="$user->id" />
+                    </td>
+                </tr>
+            @endforeach
+        </x-ui.table>
+        {{ $users->links('admin-ui::pagination') }}
+    </x-ui.card>
+    <x-ui.modal-confirm />
+@endsection
+```
+
+Seções do layout: `title`, `content`, `content_header`, `css`, `js`, `header_extra`, `sidebar_footer` (e `@push('css'|'js')`).
+
+## Configurar (`config/admin-ui.php`)
+
+Nome, `brand_color`, logo, favicon, menu, nomes de rota (dashboard, profile, logout, lang_switch), idiomas, assets.
+Para valores dinâmicos (menu por permissão, cor por empresa), use closures no `AppServiceProvider::boot()`:
+
+```php
+use Avent7\AdminUi\Facades\AdminUi;
+
+AdminUi::menu(function () {
+    return [
+        ['type' => 'text', 'name' => 'Cadastros'],
+        ['type' => 'link', 'name' => 'Usuários', 'url' => route('users.index'), 'icon' => 'fa-users'],
+    ];
+});
+AdminUi::brandColor(function () { return optional(auth()->user()->company)->primary_color; });
+AdminUi::set('user_avatar', function () { return auth()->user()->avatar_url; });
+```
+
+## Componentes
+
+`btn`, `btn-icon`, `card`, `table`, `field`, `input`, `select`, `textarea`, `color`, `badge`, `status`, `stat`, `alert`,
+`modal-confirm`, `lang-switch`, `form-alert` (flashes `alert-success|danger|warning`), `form-errors`,
+`list-header`, `list-th`, `row-edit`, `row-remove`. Pagination: `admin-ui::pagination` (ou `'paginator' => true` no config).
+
+Override: criar `resources/views/components/ui/btn.blade.php` no projeto substitui o do pacote.
+Para copiar todos e editar: `php artisan vendor:publish --tag=admin-ui-components`. Layout: `--tag=admin-ui-views`.
+
+## CSS
+
+**Rápido:** o `admin-ui.css` pré-compilado já cobre o layout e todos os componentes. Classes Tailwind novas nas suas telas **não** estão nele.
+
+**Build próprio (recomendado quando as telas usam classes novas):**
+
+```js
+// tailwind.config.js
+module.exports = {
+  presets: [require('./vendor/avent7/admin-ui/tailwind.preset.js')],
+  content: [
+    './resources/views/**/*.blade.php',
+    ...require('./vendor/avent7/admin-ui/tailwind.content.js'),
+  ],
+}
+```
+
+`php artisan vendor:publish --tag=admin-ui-css` copia `resources/css/admin-ui.css` (diretivas `@tailwind` + scrollbar/FullCalendar) para compilar com Mix/Vite.
+Depois: `AdminUi::set('css', function () { return mix('css/admin-ui.css'); });`
+
+Recompilar o CSS do pacote após mudar classes nas views dele: `npm i && npm run build`.
+
+## Traduções
+
+Os textos do pacote usam o português como chave; `resources/lang/en.json` traz o inglês. Outros idiomas: adicione as chaves no `lang/xx.json` do projeto.
+
+## Trocar um admin existente (encore/laravel-admin, AdminLTE etc.)
+
+1. Inventário: telas, guard/auth, permissões, menu.
+2. `composer remove <pacote-admin>`; apagar config, provider, rotas, `public/vendor/<admin>` e a pasta de controllers do pacote.
+3. Instalar este pacote e configurar menu/rotas.
+4. Reescrever tela por tela em Blade (molde: listagem = `list-header` + `table` + `pagination`; formulário = `card` + `field` + `input`).
+5. Migrar auth/permissões (ex.: Spatie) antes de apagar as tabelas do admin antigo.

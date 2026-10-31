@@ -1,0 +1,26 @@
+{
+    "name": "avent7/admin-ui",
+    "description": "Painel admin Avent7: layout Tailwind + Alpine, dark mode, cor de marca e componentes Blade.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^7.3|^8.0",
+        "illuminate/support": "^8.0|^9.0|^10.0|^11.0|^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Avent7\\AdminUi\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Avent7\\AdminUi\\AdminUiServiceProvider"
+            ],
+            "aliases": {
+                "AdminUi": "Avent7\\AdminUi\\Facades\\AdminUi"
+            }
+        }
+    },
+    "minimum-stability": "stable"
+}

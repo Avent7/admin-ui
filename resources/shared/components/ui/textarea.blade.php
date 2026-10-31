@@ -1,0 +1,2 @@
+{{-- <x-ui.textarea name="x" id="x" rows="3">conteúdo</x-ui.textarea> --}}
+<textarea {{ $attributes->merge(['rows' => 3, 'class' => 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500']) }}>{{ $slot }}</textarea>
