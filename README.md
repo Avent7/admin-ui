@@ -87,6 +87,34 @@ AdminUi::set('user_avatar', function () { return auth()->user()->avatar_url; });
 `modal-confirm`, `lang-switch`, `form-alert` (flashes `alert-success|danger|warning`), `form-errors`,
 `list-header`, `list-th`, `row-edit`, `row-remove`. Pagination: `admin-ui::pagination` (ou `'paginator' => true` no config).
 
+`datepicker` (Air Datepicker, carregado via CDN pelo próprio componente).
+
+### Select
+
+`<x-ui.select>` mantém o `<select>` nativo escondido (name, `x-model`, `onchange`, `old()`, `required` e
+`disabled` seguem funcionando) e desenha por cima um dropdown estilizado, com busca a partir de 9 opções e
+cabeçalhos para `optgroup`. Com `multiple`, fica o select nativo.
+
+O comportamento vem de `admin-ui::partials.ui-scripts`, incluído no layout do pacote antes do Alpine.
+**Se o projeto sobrescreveu o layout** (`--tag=admin-ui-views`), inclua no `<head>`, antes do script do Alpine:
+
+```blade
+@include('admin-ui::partials.ui-scripts')
+```
+
+### Datepicker
+
+```blade
+<x-ui.datepicker name="starts_at" :value="old('starts_at', $model->starts_at?->format('d/m/Y H:i'))" />
+<x-ui.datepicker name="birthday" :time="false" />          {{-- só data --}}
+<x-ui.datepicker name="send_at" min="now" />                {{-- bloqueia o passado --}}
+<x-ui.datepicker name="send_at" iso :value="$valorIso" />   {{-- envia aaaa-mm-ddThh:mm --}}
+```
+
+O campo mostra `dd/mm/aaaa hh:mm`. Sem `iso`, envia nesse formato; com `iso`, envia o mesmo formato do
+`<input type="datetime-local">` (ou `date`, com `:time="false"`), útil para trocar um input nativo sem mexer no backend.
+Usa a cor de marca (`--brand-rgb`) e tem modo escuro.
+
 Override: criar `resources/views/components/ui/btn.blade.php` no projeto substitui o do pacote.
 Para copiar todos e editar: `php artisan vendor:publish --tag=admin-ui-components`. Layout: `--tag=admin-ui-views`.
 

@@ -124,6 +124,7 @@
             };
         }
     </script>
+    @include('admin-ui::partials.ui-scripts')
     @if($alpineUrl)
         <script defer src="{{ $alpineUrl }}"></script>
     @endif
